@@ -2,7 +2,7 @@
 
 ## Intended for GitHub and the Zenodo software archive
 
-- source code for preprocessing, training, inference, evaluation, baselines, ablations, figures, scaffold splitting, bootstrap analysis, and NITE construction;
+- source code for preprocessing, training, inference, evaluation, baselines, ablations, scaffold splitting, bootstrap analysis, and NITE construction;
 - fixed experiment configurations and seed/threshold declarations;
 - model repository identifiers, exact revisions, a sanitized public checksum manifest, and identity-capture utilities;
 - dataset card and data-preparation instructions; the `data/` directory is excluded;

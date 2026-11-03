@@ -49,7 +49,6 @@ Model/
 
 # Other data-like files that require a redistribution decision.
 *.csv
-!supplementary/scaffold_paired_bootstrap_delta.csv
 *.jsonl
 *.xlsx
 *.docx
@@ -62,7 +61,9 @@ data/nite_japan_ghs/*.jsonl
 data/nite_japan_ghs/*.xlsx
 data/nite_japan_ghs/source/
 
-# Working supplementary documents are not part of the code-only release.
+# Local supplementary working files are not part of the code-only release.
+/supplementary/*
+!/supplementary/scaffold_paired_bootstrap_delta.csv
 
 # Temporary release archives
 dist/

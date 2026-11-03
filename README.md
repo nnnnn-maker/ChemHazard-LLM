@@ -13,8 +13,7 @@ The package covers:
 - conventional, classifier-chain, and Chemprop baselines;
 - evidence and component ablations;
 - Bemis-Murcko scaffold evaluation and bootstrap statistics;
-- the source-audited, InChIKey-decontaminated NITE Japan-GHS external test set;
-- manuscript figure and table generation.
+- the source-audited, InChIKey-decontaminated NITE Japan-GHS external test set.
 
 The discontinued ICSC experiment, invalid early Qwen all-zero predictions, obsolete seed-42 five-model results, model weights, checkpoints, and generated outputs are not included.
 
