@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Please cite this software if you use it."
-title: "ChemHazard-LLM: Dual-Branch Multilabel Chemical Hazard Classification"
+title: "ChemHazard-LLM: A Dual-Branch Large Language Model Framework for Multilabel Chemical Hazard Classification"
 type: software
 repository-code: "https://github.com/nnnnn-maker/ChemHazard-LLM"
 url: "https://github.com/nnnnn-maker/ChemHazard-LLM"

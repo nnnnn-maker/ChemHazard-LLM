@@ -11,6 +11,9 @@ data/
 runs/
 sources/
 baselines_sklearn/
+paper_figures/
+supplementary/
+tokenizer_config.json
 *.jsonl
 *.csv
 *.xlsx
