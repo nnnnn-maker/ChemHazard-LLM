@@ -1,4 +1,55 @@
-# ChemHazard-LLM reproducibility package
+# ChemHazard-LLM
+
+## Dual-branch implementation
+
+The generative branch scores binary label tokens. The discriminative branch
+learns from full and masked views. The evaluation script averages each branch
+over training seeds 123, 777 and 2025. It fits fusion weights and thresholds on
+validation data and routes records without a signal word to the discriminative
+branch. NITE metrics exclude unknown reference labels.
+
+### Inputs and execution
+
+Set `CHEMHAZARD_ROOT` to an **external working directory** with space for model
+weights, predictions and checkpoints. The default is `./work`. Keep this directory
+outside version control. Supply local base models under `$CHEMHAZARD_ROOT/Model/`
+using the folder names in `train_gen_clean.py`. The fixed source rows, exact splits,
+weights and predictions are not distributed. An exact replay requires these inputs.
+
+1. Prepare the inputs from the historical main and scaffold split directories
+   (each with train, val and test JSONL files) and the disjoint NITE JSONL file.
+   The script strips the pictogram field and its heading, preserves the signal
+   word when present and derives the unreplicated main training set by ID.
+
+   ```bash
+   export CHEMHAZARD_ROOT=/path/to/workspace
+   python prepare_dual_branch.py --main /path/to/main --scaffold /path/to/scaffold --nite /path/to/nite.jsonl
+   ```
+
+2. Run `python run_dual_branch.py` to list individual jobs. Execute one job at a
+   time, e.g. `python run_dual_branch.py main_gen_seed123` and
+   `python run_dual_branch.py main_disc_seed123`. The complete analysis requires
+   all listed jobs, including scaffold runs, ablations and LLM controls.
+   Use a CUDA environment with PyTorch, Transformers, PEFT, Accelerate and
+   bitsandbytes. Run ChatGLM and ChemLLM in a separate compatible environment
+   (Transformers 4.37.2). Use only trusted model directories, as these models
+   load custom code. For ChatGLM run `python rescore_chatglm_nocache.py --mode sft`
+   and repeat with `--mode zs` after the corresponding runs.
+
+3. Run `python run_all_clean_sklearn_baselines.py` with NumPy, SciPy,
+   scikit-learn and RDKit. Run `python train_chemprop_clean.py` with Chemprop 2,
+   PyTorch and Lightning for the matched graph baseline.
+4. Run `python consolidate_all_clean_results.py` after prediction files and
+   baseline summaries are available. It checks prediction ID order, evaluates
+   the main and scaffold splits and NITE, and computes paired bootstrap
+   intervals. Set `CHEMHAZARD_REPORT` to override the output path
+   `$CHEMHAZARD_ROOT/dual_branch_metrics.json`.
+
+## Historical voting implementation
+
+The remaining instructions and manifests below describe the earlier voting
+experiments. Use the commands above for the dual-branch analysis.
+
 
 This is a **code-only** reproducibility package for ChemHazard-LLM. It includes the experiment implementation, configurations, and data-preparation instructions. The repository's `data/` directory is excluded; row-level PubChem and NITE data (including the ID-level split manifest), model weights, LoRA adapters, and generated predictions are not distributed. The public package alone cannot reproduce the paper's exact historical scores without access to the same inputs; see `DATA_REQUIREMENTS.md`.
 
