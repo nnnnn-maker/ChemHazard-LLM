@@ -1,0 +1,57 @@
+{
+  "seed": 123,
+  "val_ratio": 0.1,
+  "test_ratio": 0.1,
+  "repeat_factor": 2,
+  "repeat_labels": [
+    "oxidizing",
+    "gas_under_pressure",
+    "cmr",
+    "stot",
+    "environmental_hazard"
+  ],
+  "pubchem_n": 11556,
+  "nite_cells": 4630,
+  "files": {
+    "main/test.jsonl": {
+      "rows": 1156,
+      "unique": 1156,
+      "sha256": "ddc2eee51bffa6546a63f9347d5e2b47eeacdcf5cd8b2c0664d001f18dbc1439"
+    },
+    "main/train.jsonl": {
+      "rows": 12990,
+      "unique": 9244,
+      "sha256": "084a194d246c8e68332e19b52a2963e830e72f024ba3ba75fbe8ff0062faa978"
+    },
+    "main/train_raw9244.jsonl": {
+      "rows": 9244,
+      "unique": 9244,
+      "sha256": "6904e812ff442ce7e9c81c436cae2fb7fef1915b76a7926245b4fb624a29fecf"
+    },
+    "main/val.jsonl": {
+      "rows": 1156,
+      "unique": 1156,
+      "sha256": "65b55670ce92fac4ba8d9808e8f7c436bffa34e04ab7956e994908cbcfe3e1ff"
+    },
+    "nite/nite_external.jsonl": {
+      "rows": 1053,
+      "unique": 1053,
+      "sha256": "d16c3b14f6ad2cf094b0fb7d863f8263e8186b9eebb3ae5d85470a606591025d"
+    },
+    "scaffold/test.jsonl": {
+      "rows": 1161,
+      "unique": 1161,
+      "sha256": "c9f377dfab7e48c67071992950198c17ace52ddb04c863a993ba3cb408cbced6"
+    },
+    "scaffold/train.jsonl": {
+      "rows": 12901,
+      "unique": 9146,
+      "sha256": "03eb593a7a6ac86557eacaf47760f4d9d0d345f060afab343d75947908ed653e"
+    },
+    "scaffold/val.jsonl": {
+      "rows": 1249,
+      "unique": 1249,
+      "sha256": "11f2067c9e995a5ed5a603353bad5e7dd07152d3683407cc424a8908c4b907ef"
+    }
+  }
+}

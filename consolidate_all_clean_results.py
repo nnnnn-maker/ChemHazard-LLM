@@ -317,6 +317,17 @@ def main():
     bsum_m = json.loads((ROOT / "baselines_sklearn/main_summary.json").read_text(encoding="utf-8"))
     cp_m_sum = json.loads((ROOT / "runs/chemprop_matched_main/summary.json").read_text(encoding="utf-8"))
 
+    def graph_scores(group, subset, labels, mask):
+        directory = ROOT / "runs" / ("graph_" + group)
+        meta = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
+        cuts = np.array([meta["thresholds"][key] for key in KS], float)
+        probs = load_p(directory / "Chemprop-GraphOnly" / f"{subset}_predictions.jsonl")
+        return eval_full(labels, mask, probs, cuts)
+
+    graph_only = {
+        "main": graph_scores("main", "test", ymt, mmt),
+        "nite": graph_scores("main", "nite", yn, mn),
+    }
     main_full_baselines, main_full_preds_t = {}, {}
     for bname in ["FP-RF", "Desc-LR", "Desc-RF", "FP-Desc-RF", "Classifier-Chain", "FP-Text-RF", "TF-IDF-LR"]:
         bt = np.array([bsum_m[bname]["thresholds"][k] for k in KS], float)
@@ -531,6 +542,7 @@ def main():
             "scaf_routed_w_valcal": w_s_routed_cal,
             "scaf_routed_thrs_valcal": {KS[i]: float(t_s_routed_cal[i]) for i in range(9)},
         },
+        "graph_only": dict(graph_only, scaffold=graph_scores("scaffold", "test", yst, mst)),
         "main_full_baselines": main_full_baselines,
         "main_core_baselines": main_core_baselines,
         "main_proposed": main_proposed,

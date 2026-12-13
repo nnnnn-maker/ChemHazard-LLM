@@ -12,3 +12,8 @@ aiohttp
 scikit-learn
 rdkit
 openpyxl
+scipy
+protobuf
+tiktoken
+transformers_stream_generator
+einops

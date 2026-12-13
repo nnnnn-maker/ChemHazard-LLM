@@ -127,7 +127,7 @@ def common_binary_prefix(a: list[int], b: list[int]):
 
 @torch.inference_mode()
 def score_record_kv(record: dict, tokenizer, model, device: torch.device) -> dict:
-    """Exact constrained binary token scoring using KV-cache (~8x faster, mathematically identical)."""
+    """Constrained binary token scoring with a cache and fallback."""
     msgs = [{"role": m["role"], "content": m["content"]} for m in record["messages"] if m["role"] != "assistant"]
     prompt = render_prompt_text(msgs, tokenizer)
     prompt_ids = tokenizer.encode(prompt, add_special_tokens=True, truncation=True, max_length=1024)
@@ -316,7 +316,11 @@ def main():
         "quick_metrics_at_050": {},
     }
 
-    # Constrained soft scoring (exact same mechanism for Mistral Gen branch; also clean for all models)
+    # The pipeline runs the dedicated no-cache scorer in a fresh process.
+    if args.model == "chatglm" and os.environ.get("CHEMHAZARD_DEFER_CHATGLM") == "1":
+        (out_dir / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        return
+
     eval_sets = [("val_full", val_rows, False), ("test_full", test_rows, False)]
     if nite_rows is not None:
         eval_sets.append(("nite", nite_rows, True))

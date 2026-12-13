@@ -11,7 +11,6 @@ import time
 import csv
 from datetime import datetime
 from typing import List, Dict, Optional, Set
-import xml.etree.ElementTree as ET
 
 
 class GHSScraper:

@@ -1,73 +1,27 @@
-# Python and local environments
 __pycache__/
 *.py[cod]
-*.so
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
+*.log
+.env*
 .venv/
-venv/
-env/
-.env
-.env.*
-
-# IDE and operating-system files
 .vscode/
 .idea/
-.DS_Store
-Thumbs.db
-
-# Logs and generated experiment outputs
-*.log
-logs/
-predictions/
-evaluation_llm_coarse/
-analysis_outputs/
-checkpoints_lora_sft/
-checkpoints_chemprop/
-/full_dataset.csv
-/processed_coarse/
-/sft_coarse_jsonl_*/
-/sft_clean_ablation_*/
-reproducibility/*.local.json
-reproducibility/environment.json
-reproducibility/*freeze*.txt
-reproducibility/nvidia_smi*.txt
-
-# Foundation models and learned weights must never enter Git
+work/
 Model/
-/tokenizer_config.json
-*.safetensors
+data/
+runs/
+sources/
+baselines_sklearn/
+*.jsonl
+*.csv
+*.xlsx
+*.ckpt
 *.bin
 *.pt
-*.pth
-*.ckpt
-
-# Locally retained data are excluded from this code-only release.
-# Revisit this rule only when the exact experimental datasets can be distributed.
-/data/
-
-# Other data-like files that require a redistribution decision.
-*.csv
-*.jsonl
-*.xlsx
-*.docx
-data/pubchem/full_dataset_coarse_labels.csv
-data/pubchem/seed123_split_manifest.csv
-data/pubchem/seed123_simple/*.jsonl
-data/pubchem/seed123_pictograms_rare2x/*.jsonl
-data/nite_japan_ghs/*.csv
-data/nite_japan_ghs/*.jsonl
-data/nite_japan_ghs/*.xlsx
-data/nite_japan_ghs/source/
-
-# Local supplementary working files are not part of the code-only release.
-/supplementary/*
-!/supplementary/scaffold_paired_bootstrap_delta.csv
-
-# Temporary release archives
-dist/
-release-artifacts/
+*.safetensors
 *.zip
-*.tar
-*.tar.gz
+*.docx
+*.pdf
+*.png
+*.drawio
+*.json
+!paper_protocol.json

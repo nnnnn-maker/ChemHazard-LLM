@@ -219,7 +219,6 @@ class ExtendedPropertyScraper:
     def _extract_toxicity_values(self, section: Dict, result: Dict):
         """Extract numeric toxicity values."""
         for subsec in section.get("Section", []):
-            heading = subsec.get("TOCHeading", "")
 
             for info in subsec.get("Information", []):
                 value = info.get("Value", {})
