@@ -360,7 +360,8 @@ def main():
         # PRIMARY (Option A — 100% strict sample-level routing!)
         "ChemHazard_LLM_routed_rarecal": eval_from_pred(ymt, mmt, p_mt_routed_rc, pred_mt_routed_rc),
         "ChemHazard_LLM_routed_valcal": eval_from_pred(ymt, mmt, p_mt_routed_cal, pred_mt_routed_cal),
-        # Unrouted Always-Fusion ablation control
+        # Unrouted Always-Fusion ablation controls (fixed routed parameters & independently retuned)
+        "AlwaysFusion_fixed_full": eval_full(ymt, mmt, w_routed_rc * gen_mt + (1.0 - w_routed_rc) * disc_mt_f, t_routed_rc),
         "AlwaysFusion_rarecal": eval_full(ymt, mmt, p_mt_af_rc, t_af_rc),
         "AlwaysFusion_valcal": eval_full(ymt, mmt, p_mt_af_cal, t_af_cal),
         # Core-Only (100% routed to Disc)
@@ -369,6 +370,7 @@ def main():
         "Disc_3seed_core_valcal": eval_full(ymt, mmt, disc_mt_c, t_disc_c_cal),
         # NITE External (100% missing Signal_Word -> routed to Disc; plus Always_Gen & Always_Fusion ablations)
         "NITE_Gen_3seed_t50": eval_full(yn, mn, gen_ni, t50),
+        "NITE_AlwaysFusion_fixed": eval_full(yn, mn, w_routed_rc * gen_ni + (1.0 - w_routed_rc) * disc_ni, t_routed_rc),
         "NITE_AlwaysFusion_t50": eval_full(yn, mn, w_af_rc * gen_ni + (1.0 - w_af_rc) * disc_ni, t50),
         "NITE_AlwaysFusion_rarecal": eval_full(yn, mn, w_af_rc * gen_ni + (1.0 - w_af_rc) * disc_ni, t_af_rc),
         "NITE_Disc_3seed_t50": eval_full(yn, mn, disc_ni, t50),
@@ -378,6 +380,14 @@ def main():
         "NITE_ConnectivityDisjoint_Disc_t50": eval_full(yn[nite_disj_idx], mn[nite_disj_idx], disc_ni[nite_disj_idx], t50),
         "NITE_ConnectivityDisjoint_Disc_rarecal": eval_full(yn[nite_disj_idx], mn[nite_disj_idx], disc_ni[nite_disj_idx], t_disc_c_rc),
     }
+
+    # Optional Core-Only Gen & Always-Fusion routing ablation (Table S4A) when test_core_probs.jsonl are present
+    gen_core_paths = [ROOT / f"runs/main_gen_seed{s}/test_core_probs.jsonl" for s in seeds]
+    if all(p.is_file() for p in gen_core_paths):
+        gen_mc = np.mean([load_p(p) for p in gen_core_paths], axis=0)
+        main_proposed["Gen_3seed_core_t50"] = eval_full(ymt, mmt, gen_mc, t50)
+        main_proposed["AlwaysFusion_fixed_core"] = eval_full(ymt, mmt, w_routed_rc * gen_mc + (1.0 - w_routed_rc) * disc_mt_c, t_routed_rc)
+        main_proposed["AlwaysFusion_retuned_core"] = eval_full(ymt, mmt, w_af_rc * gen_mc + (1.0 - w_af_rc) * disc_mt_c, t_af_rc)
 
     # Main paired bootstraps (2,000 resamples) — BOTH strict Routed (Primary) and Always-Fusion
     main_boot_routed_rc = {}
@@ -592,6 +602,12 @@ def main():
     print("\n--- Paired Bootstrap (2,000 resamples): NITE Disc-3seed (RareCal) vs 3 Core-Only Baselines ---")
     for bname, b in main_boot_nite_rc.items():
         print(f"  vs {bname:18s}: dMi={b['dMicro']:+.2f} {b['dMicro_ci95']}({b['dMicro_sig']}) | dMa={b['dMacro']:+.2f} {b['dMacro_ci95']}({b['dMacro_sig']})")
+
+    if "Gen_3seed_core_t50" in main_proposed:
+        print("\n=== PUBCHEM CORE-ONLY ROUTING ABLATION (TABLE S4A) ===")
+        for k in ["Gen_3seed_core_t50", "AlwaysFusion_fixed_core", "AlwaysFusion_retuned_core", "Disc_3seed_core_rarecal"]:
+            v = main_proposed[k]
+            print(f"  {k:32s}: MiF1={v['micro_f1']:5.2f}  MaF1={v['macro_f1']:5.2f}")
 
     print(f"\nSaved evaluation JSON -> {out_path}")
 

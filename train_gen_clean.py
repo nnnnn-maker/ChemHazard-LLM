@@ -32,6 +32,11 @@ KS = [
     "acute_toxicity", "irritant_harmful", "cmr", "stot", "environmental_hazard",
 ]
 SORTED_KS = sorted(KS)
+OPTIONAL_PHYSCHEM_PREFIXES = (
+    "- BoilingPoint:", "- MeltingPoint:", "- FlashPoint:",
+    "- VaporPressure:", "- Density:", "- WaterSolubility:", "- PhysicalState:",
+)
+SIGNAL_PREFIXES = ("- Signal_Word:",)
 
 CLEAN_ROOT = Path(os.environ.get("CHEMHAZARD_ROOT", "work")).expanduser().resolve()
 MODEL_PATH_MAP = {
@@ -61,6 +66,23 @@ def mask_signal_word(record: dict, rng: random.Random, prob: float) -> dict:
     for m in r2["messages"]:
         if m["role"] == "user":
             m["content"] = "\n".join(l for l in m["content"].splitlines() if not l.startswith("- Signal_Word:"))
+    return r2
+
+
+def make_core_only_record(record: dict) -> dict:
+    """Strip signal words and optional measured properties to match Disc core-only evaluation."""
+    r2 = json.loads(json.dumps(record))
+    out_msgs = []
+    for m in r2["messages"]:
+        if m["role"] != "user":
+            out_msgs.append(dict(m))
+            continue
+        new_lines = [
+            line for line in m["content"].splitlines()
+            if not line.startswith(SIGNAL_PREFIXES) and not line.startswith(OPTIONAL_PHYSCHEM_PREFIXES)
+        ]
+        out_msgs.append({"role": "user", "content": "\n".join(new_lines)})
+    r2["messages"] = out_msgs
     return r2
 
 
@@ -322,6 +344,8 @@ def main():
         return
 
     eval_sets = [("val_full", val_rows, False), ("test_full", test_rows, False)]
+    if args.split == "main" and args.model == "mistral" and not args.raw_train and not args.zero_shot_only and args.mask_signal == 0.0:
+        eval_sets.append(("test_core", [make_core_only_record(r) for r in test_rows], False))
     if nite_rows is not None:
         eval_sets.append(("nite", nite_rows, True))
 

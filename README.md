@@ -79,6 +79,7 @@ python pipeline.py evaluate
   `python run_dual_branch.py` to list job names. To run a single job use, for
   example, `python run_dual_branch.py main_gen_seed123` in the matching environment. For individual ChatGLM jobs also run
   `python rescore_chatglm_nocache.py --mode sft` or `--mode zs` as appropriate.
+  Main-split generative runs also score core-only PubChem test records (`test_core_probs.jsonl`) for the Table S4A routing ablation; saved `main_gen_seed{123,777,2025}` adapters can be scored separately with `python eval_gen_core_only.py`.
 - **Baselines** runs full and core scikit-learn controls, fingerprint-only RF,
   matched Chemprop and the graph-only controls for both partitions.
 - **Evaluate** checks ID order and probabilities, averages each branch over seeds,
