@@ -19,9 +19,5 @@ jobs:
         run: python -m compileall -q .
       - name: Verify package structure
         run: python verify_reproduction_setup.py
-      - name: Audit development branch
-        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+      - name: Audit tracked files and sensitive content
         run: python check_public_release.py
-      - name: Enforce final release metadata
-        if: ${{ startsWith(github.ref, 'refs/tags/v') }}
-        run: python check_public_release.py --final

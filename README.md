@@ -79,6 +79,7 @@ python pipeline.py evaluate
   example, `python run_dual_branch.py main_gen_seed123` in the matching environment. For individual ChatGLM jobs also run
   `python rescore_chatglm_nocache.py --mode sft` or `--mode zs` as appropriate.
   Main-split generative runs also score core-only PubChem test records (`test_core_probs.jsonl`) for the Table S4A routing ablation; saved `main_gen_seed{123,777,2025}` adapters can be scored separately with `python eval_gen_core_only.py`.
+  To reproduce the signal-free field-removal control (Figure 3a: Core vs Extended training/test combinations), run `train_gen_clean.py` with `--field-mode core_nosig` or `--field-mode extended_nosig` across seeds `123`, `777`, and `2025` (the `extended_nosig` run automatically scores both extended and core-only test records).
 - **Baselines** runs full and core scikit-learn controls, fingerprint-only RF,
   matched Chemprop and the graph-only controls for both partitions.
 - **Evaluate** checks ID order and probabilities, averages each branch over seeds,
@@ -88,7 +89,7 @@ python pipeline.py evaluate
   gas under pressure. The scaffold ValCal analysis requires at least five
   validation positives to tune a label. NITE scores exclude unannotated cells.
   Paired comparisons use 2000 compound-level bootstrap resamples.
-  Additional sensitivity checks (single-branch RareCal comparisons, 481-cluster Murcko scaffold bootstrap, NITE 7-class and 5-class analyses, and RDKit InChIKey-14 connectivity deduplication) are implemented in `analyze_sensitivity_and_clusters.py`.
+  Additional paper analyses (single-branch RareCal comparisons, 481-cluster Murcko scaffold bootstrap across Table S3C baselines, NITE 7-class and 5-class sensitivity, RDKit InChIKey-14 connectivity deduplication, 500-resample validation bootstrap for Table S5a rare-label thresholds, and Figure 6 ECFP4 Tanimoto applicability-domain binning) are implemented in `analyze_sensitivity_and_clusters.py`.
 
 ## 4. Reference compute and environment
 

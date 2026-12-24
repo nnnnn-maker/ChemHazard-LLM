@@ -1,8 +1,8 @@
 """
-Extended property scraper for hazardous-chemical assessment.
-Retrieves toxicity data (LD50/LC50) and physicochemical properties
-(such as boiling point, flash point, and vapor pressure).
-Originally developed for substance-state and toxicity-class prediction.
+Extended physicochemical-property scraper for hazardous-chemical assessment.
+Retrieves optional measured physicochemical properties (boiling point, melting
+point, flash point, vapor pressure, density, water solubility, and physical
+state) from PubChem PUG-View.
 """
 
 import asyncio
@@ -176,115 +176,13 @@ class ExtendedPropertyScraper:
                 if "LogP" in name and result["LogP"] is None:
                     result["LogP"] = num_val
 
-    def _parse_toxicity_data(self, json_data: Dict, cid: int) -> Dict:
-        """
-        Parse toxicity data.
-
-        Extract LD50, LC50, toxicity class, and related properties.
-        """
-        result = {
-            "CID": cid,
-            "LD50_oral": None,         # Oral LD50 (mg/kg)
-            "LD50_dermal": None,       # Dermal LD50 (mg/kg)
-            "LC50_inhalation": None,   # Inhalation LC50 (ppm or mg/L)
-            "Toxicity_Class": None,    # Toxicity class (1-6, GHS classification)
-            "IDLH": None,              # Immediately dangerous to life or health
-            "Has_Toxicity_Data": False
-        }
-
-        try:
-            record = json_data.get("Record", {})
-            sections = record.get("Section", [])
-
-            for section in sections:
-                if section.get("TOCHeading") == "Toxicity":
-                    result["Has_Toxicity_Data"] = True
-                    self._extract_toxicity_values(section, result)
-
-                elif section.get("TOCHeading") == "Safety and Hazards":
-                    for subsec in section.get("Section", []):
-                        if subsec.get("TOCHeading") == "Toxicity":
-                            result["Has_Toxicity_Data"] = True
-                            self._extract_toxicity_values(subsec, result)
-
-        except Exception as e:
-            print(f"CID {cid} toxicity-data parse error: {e}")
-
-        # Calculate toxicity class from oral LD50.
-        if result["LD50_oral"]:
-            result["Toxicity_Class"] = self._calculate_toxicity_class(result["LD50_oral"])
-
-        return result
-
-    def _extract_toxicity_values(self, section: Dict, result: Dict):
-        """Extract numeric toxicity values."""
-        for subsec in section.get("Section", []):
-
-            for info in subsec.get("Information", []):
-                value = info.get("Value", {})
-                string_val = ""
-
-                if "StringWithMarkup" in value:
-                    for item in value["StringWithMarkup"]:
-                        string_val = item.get("String", "")
-                        break
-
-                if not string_val:
-                    continue
-
-                string_lower = string_val.lower()
-
-                # Extract LD50/LC50 values.
-                num_match = re.search(r'(\d+(?:\.\d+)?)\s*(?:mg/kg|mg/l|ppm)', string_lower)
-                if num_match:
-                    num_val = float(num_match.group(1))
-
-                    if "ld50" in string_lower:
-                        if "oral" in string_lower and result["LD50_oral"] is None:
-                            result["LD50_oral"] = num_val
-                        elif "dermal" in string_lower and result["LD50_dermal"] is None:
-                            result["LD50_dermal"] = num_val
-
-                    elif "lc50" in string_lower:
-                        if result["LC50_inhalation"] is None:
-                            result["LC50_inhalation"] = num_val
-
-                    elif "idlh" in string_lower:
-                        if result["IDLH"] is None:
-                            result["IDLH"] = num_val
-
-    def _calculate_toxicity_class(self, ld50_oral: float) -> int:
-        """
-        Calculate the GHS toxicity class from oral LD50.
-
-        Oral acute toxicity classes used by this script:
-        Class 1: LD50 <= 5 mg/kg
-        Class 2: 5 < LD50 <= 50 mg/kg
-        Class 3: 50 < LD50 <= 300 mg/kg
-        Class 4: 300 < LD50 <= 2000 mg/kg
-        Class 5: 2000 < LD50 <= 5000 mg/kg
-        Class 6: LD50 > 5000 mg/kg (lower toxicity)
-        """
-        if ld50_oral <= 5:
-            return 1
-        elif ld50_oral <= 50:
-            return 2
-        elif ld50_oral <= 300:
-            return 3
-        elif ld50_oral <= 2000:
-            return 4
-        elif ld50_oral <= 5000:
-            return 5
-        else:
-            return 6
-
     async def _fetch_single(
         self,
         session: aiohttp.ClientSession,
         cid: int,
         semaphore: asyncio.Semaphore
     ) -> Optional[Dict]:
-        """Fetch extended properties for one compound."""
+        """Fetch extended physicochemical properties for one compound."""
         if cid in self.completed_cids:
             return None
 
@@ -298,19 +196,7 @@ class ExtendedPropertyScraper:
                     async with session.get(url, timeout=aiohttp.ClientTimeout(total=60)) as response:
                         if response.status == 200:
                             data = await response.json()
-
-                            # Parse physical properties.
-                            physical = self._parse_physical_properties(data, cid)
-
-                            # Parse toxicity data.
-                            toxicity = self._parse_toxicity_data(data, cid)
-
-                            # Merge the results.
-                            result = {**physical}
-                            for key, val in toxicity.items():
-                                if key != "CID":
-                                    result[key] = val
-
+                            result = self._parse_physical_properties(data, cid)
                             self.completed_cids.add(cid)
                             return result
 
@@ -318,7 +204,6 @@ class ExtendedPropertyScraper:
                             result = {
                                 "CID": cid,
                                 "Has_Physical_Data": False,
-                                "Has_Toxicity_Data": False
                             }
                             self.completed_cids.add(cid)
                             return result
@@ -377,9 +262,7 @@ class ExtendedPropertyScraper:
                 completed = min(i + batch_size, total)
                 progress = completed / total * 100
                 phys_count = sum(1 for d in self.all_data if d.get("Has_Physical_Data"))
-                tox_count = sum(1 for d in self.all_data if d.get("Has_Toxicity_Data"))
-                print(f"Progress: {completed}/{total} ({progress:.1f}%) - "
-                      f"physical data: {phys_count}, toxicity data: {tox_count}")
+                print(f"Progress: {completed}/{total} ({progress:.1f}%) - physical data: {phys_count}")
 
                 self._save_progress()
                 self._save_data()
@@ -406,8 +289,7 @@ class ExtendedPropertyScraper:
         fieldnames = [
             'CID', 'BoilingPoint', 'MeltingPoint', 'FlashPoint', 'VaporPressure',
             'Density', 'WaterSolubility', 'LogP', 'PhysicalState',
-            'LD50_oral', 'LD50_dermal', 'LC50_inhalation', 'Toxicity_Class', 'IDLH',
-            'Has_Physical_Data', 'Has_Toxicity_Data'
+            'Has_Physical_Data'
         ]
 
         with open(filepath, 'w', newline='', encoding='utf-8-sig') as f:
@@ -419,10 +301,8 @@ class ExtendedPropertyScraper:
 
         # Display statistics.
         phys_count = sum(1 for d in self.all_data if d.get("Has_Physical_Data"))
-        tox_count = sum(1 for d in self.all_data if d.get("Has_Toxicity_Data"))
         print("\nDataset statistics:")
         print(f"  Records with physical data: {phys_count}/{len(self.all_data)} ({phys_count/len(self.all_data)*100:.1f}%)")
-        print(f"  Records with toxicity data: {tox_count}/{len(self.all_data)} ({tox_count/len(self.all_data)*100:.1f}%)")
 
     def merge_all_data(self, compounds_file: str, ghs_file: str, output_file: str = "full_dataset.csv"):
         """
@@ -465,8 +345,7 @@ class ExtendedPropertyScraper:
             # Add extended-property data.
             ext = extended_index.get(cid, {})
             for key in ['BoilingPoint', 'MeltingPoint', 'FlashPoint', 'VaporPressure',
-                        'Density', 'WaterSolubility', 'PhysicalState',
-                        'LD50_oral', 'LD50_dermal', 'LC50_inhalation', 'Toxicity_Class', 'IDLH']:
+                        'Density', 'WaterSolubility', 'PhysicalState']:
                 row[key] = ext.get(key, '')
 
             merged.append(row)

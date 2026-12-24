@@ -5,6 +5,7 @@ Supports:
   --seed {123, 777, 2025}
   --raw-train (uses train_raw9244.jsonl for Table 2 open-source LLM controls)
   --mask-signal 0.0|0.30 (for Fig. 3b signal-word masking control)
+  --field-mode {full, extended_nosig, core_nosig} (for Fig. 3a signal-free Core vs Extended control)
   --zero-shot-only (skips training, runs zero-shot inference for Table 2)
 """
 from __future__ import annotations
@@ -66,6 +67,20 @@ def mask_signal_word(record: dict, rng: random.Random, prob: float) -> dict:
     for m in r2["messages"]:
         if m["role"] == "user":
             m["content"] = "\n".join(l for l in m["content"].splitlines() if not l.startswith("- Signal_Word:"))
+    return r2
+
+
+def make_extended_nosig_record(record: dict) -> dict:
+    """Strip GHS signal words while retaining optional measured physicochemical properties (Fig. 3a Extended)."""
+    r2 = json.loads(json.dumps(record))
+    out_msgs = []
+    for m in r2["messages"]:
+        if m["role"] != "user":
+            out_msgs.append(dict(m))
+            continue
+        new_lines = [line for line in m["content"].splitlines() if not line.startswith(SIGNAL_PREFIXES)]
+        out_msgs.append({"role": "user", "content": "\n".join(new_lines)})
+    r2["messages"] = out_msgs
     return r2
 
 
@@ -224,6 +239,7 @@ def main():
     ap.add_argument("--run-name", type=str, required=True)
     ap.add_argument("--raw-train", action="store_true")
     ap.add_argument("--mask-signal", type=float, default=0.0)
+    ap.add_argument("--field-mode", choices=["full", "extended_nosig", "core_nosig"], default="full")
     ap.add_argument("--zero-shot-only", action="store_true")
     ap.add_argument("--batch-size", type=int, default=8)
     ap.add_argument("--grad-accum", type=int, default=2)
@@ -252,11 +268,19 @@ def main():
     data_dir = CLEAN_ROOT / "data" / args.split
     train_file = "train_raw9244.jsonl" if args.raw_train else "train.jsonl"
     train_rows = read_jsonl(data_dir / train_file)
-    if args.mask_signal > 0.0:
-        mrng = random.Random(args.seed)
-        train_rows = [mask_signal_word(r, mrng, args.mask_signal) for r in train_rows]
     val_rows = read_jsonl(data_dir / "val.jsonl")
     test_rows = read_jsonl(data_dir / "test.jsonl")
+    if args.field_mode == "extended_nosig":
+        train_rows = [make_extended_nosig_record(r) for r in train_rows]
+        val_rows = [make_extended_nosig_record(r) for r in val_rows]
+        test_rows = [make_extended_nosig_record(r) for r in test_rows]
+    elif args.field_mode == "core_nosig":
+        train_rows = [make_core_only_record(r) for r in train_rows]
+        val_rows = [make_core_only_record(r) for r in val_rows]
+        test_rows = [make_core_only_record(r) for r in test_rows]
+    elif args.mask_signal > 0.0:
+        mrng = random.Random(args.seed)
+        train_rows = [mask_signal_word(r, mrng, args.mask_signal) for r in train_rows]
     nite_rows = read_jsonl(CLEAN_ROOT / "data/nite/nite_external.jsonl") if args.split == "main" else None
 
     base_path = MODEL_PATH_MAP[args.model]
@@ -331,7 +355,8 @@ def main():
     model.eval()
     summary = {
         "run_name": args.run_name, "model": args.model, "split": args.split, "seed": args.seed,
-        "raw_train": args.raw_train, "mask_signal": args.mask_signal, "zero_shot_only": args.zero_shot_only,
+        "raw_train": args.raw_train, "mask_signal": args.mask_signal, "field_mode": args.field_mode,
+        "zero_shot_only": args.zero_shot_only,
         "gpu": torch.cuda.get_device_name(0),
         "peak_vram_gib": round(torch.cuda.max_memory_allocated(0) / (1024 ** 3), 3),
         "train_elapsed_sec": train_sec,
@@ -344,9 +369,11 @@ def main():
         return
 
     eval_sets = [("val_full", val_rows, False), ("test_full", test_rows, False)]
-    if args.split == "main" and args.model == "mistral" and not args.raw_train and not args.zero_shot_only and args.mask_signal == 0.0:
+    if args.field_mode == "extended_nosig":
         eval_sets.append(("test_core", [make_core_only_record(r) for r in test_rows], False))
-    if nite_rows is not None:
+    elif args.split == "main" and args.model == "mistral" and not args.raw_train and not args.zero_shot_only and args.mask_signal == 0.0 and args.field_mode == "full":
+        eval_sets.append(("test_core", [make_core_only_record(r) for r in test_rows], False))
+    if nite_rows is not None and args.field_mode == "full":
         eval_sets.append(("nite", nite_rows, True))
 
     for tag, recs, masked in eval_sets:

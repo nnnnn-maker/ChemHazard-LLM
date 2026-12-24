@@ -69,10 +69,6 @@ def merge_datasets(data_dir="pubchem_data", output_file="full_dataset.csv"):
         phys_count = df_merged['Has_Physical_Data'].sum()
         print(f"Records with physical data: {phys_count} ({phys_count/len(df_merged)*100:.1f}%)")
 
-    if 'Has_Toxicity_Data' in df_merged.columns:
-        tox_count = df_merged['Has_Toxicity_Data'].sum()
-        print(f"Records with toxicity data: {tox_count} ({tox_count/len(df_merged)*100:.1f}%)")
-
     # 6. Save the merged dataset.
     output_path = f"{data_dir}/{output_file}"
     df_merged.to_csv(output_path, index=False, encoding='utf-8-sig')
