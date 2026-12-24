@@ -16,6 +16,7 @@ supplementary/
 tokenizer_config.json
 *.jsonl
 *.csv
+!splits/*.csv
 *.xlsx
 *.ckpt
 *.bin

@@ -26,13 +26,13 @@ export CHEMPROP_PYTHON=/path/to/chemprop/bin/python
 Place the base models in `$CHEMHAZARD_ROOT/Model/`. Directory names are local
 aliases used in the experiments. The recovered Mistral tokenizer lacked a chat template and the scoring code falls back to plain role prompts in that case. Check local checkpoint identities and tokenizer configuration before running. Only use trusted model files.
 
-| Local subdirectory | Model |
-|---|---|
-| Mistral-7B-v0.1 | Mistral-7B-Instruct-v0.1 |
-| Qwen-7B-Chat | Qwen2.5-7B-Instruct |
-| gemma-2-9b-it | Gemma-2-9B-it |
-| chatglm3-6b | ChatGLM3-6B |
-| ChemLLM-7B-Chat | ChemLLM-7B-Chat |
+| Local subdirectory | Model | HuggingFace ID |
+|---|---|---|
+| Mistral-7B-v0.1 | Mistral-7B-Instruct-v0.1 | `mistralai/Mistral-7B-Instruct-v0.1` |
+| Qwen-7B-Chat | Qwen2.5-7B-Instruct | `Qwen/Qwen2.5-7B-Instruct` |
+| gemma-2-9b-it | Gemma-2-9B-it | `google/gemma-2-9b-it` |
+| chatglm3-6b | ChatGLM3-6B | `THUDM/chatglm3-6b` |
+| ChemLLM-7B-Chat | ChemLLM-7B-Chat | `AI4Chem/ChemLLM-7B-Chat` |
 
 ## 2. Data and partitions
 
@@ -48,8 +48,7 @@ python pipeline.py build --pubchem /path/to/full_dataset.csv --nite /path/to/lis
 python pipeline.py verify
 ```
 
-The published code does not include third-party rows, ID lists, cached responses,
-weights or predictions. Source databases change. A fresh collection may differ from
+The published code includes compound split ID indices under `splits/` (`main_split_cids.csv`, `scaffold_split_cids.csv`, `nite_ids.csv`) but excludes third-party property rows, cached responses, weights or predictions. Source databases change. A fresh collection may differ from
 the paper. In that case verification stops before training. See
 [DATASET_SPLITS.md](DATASET_SPLITS.md) for counts, reference hashes and checks.
 Use a separate work directory for each snapshot.
@@ -89,6 +88,11 @@ python pipeline.py evaluate
   gas under pressure. The scaffold ValCal analysis requires at least five
   validation positives to tune a label. NITE scores exclude unannotated cells.
   Paired comparisons use 2000 compound-level bootstrap resamples.
+  Additional sensitivity checks (single-branch RareCal comparisons, 481-cluster Murcko scaffold bootstrap, NITE 7-class and 5-class analyses, and RDKit InChIKey-14 connectivity deduplication) are implemented in `analyze_sensitivity_and_clusters.py`.
+
+## 4. Reference compute and environment
+
+Experiments were run on single NVIDIA RTX 5090 (32 GB), RTX 4090 (24 GB), and RTX A6000 (48 GB) GPUs using PyTorch 2.10.0+cu128, Transformers 5.3.0 (4.37.2 for ChatGLM3-6B and ChemLLM-7B-Chat), PEFT 0.18.1 (0.8.2 in the legacy environment), bitsandbytes 0.49.2, and Chemprop 2.3.0. On a single RTX 5090, one generative seed (2 epochs on 12,990 records plus validation/test/NITE scoring) takes ~2.0 h (~12.9 GiB peak VRAM), one discriminative seed takes ~1.3 h, and standalone core-only generative inference (`eval_gen_core_only.py`) takes ~10–15 min per seed (~4.3 GiB VRAM in 4-bit NF4).
 
 Outputs include `validation.json`, `runs/`, `baselines_sklearn/` and
 `dual_branch_metrics.json`. Keep the whole workspace for provenance. Completed

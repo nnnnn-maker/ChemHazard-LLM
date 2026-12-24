@@ -15,6 +15,8 @@ data_acquisition/ghs_scraper.py data_acquisition/merge_dataset.py
 train_gen_clean.py eval_gen_core_only.py train_disc_clean.py rescore_chatglm_nocache.py
 run_all_clean_sklearn_baselines.py train_chemprop_clean.py
 train_graph_main.py train_graph_scaffold.py consolidate_all_clean_results.py
+analyze_sensitivity_and_clusters.py splits/main_split_cids.csv
+splits/scaffold_split_cids.csv splits/nite_ids.csv
 run_dual_branch.py README.md DATASET_SPLITS.md requirements.txt
 requirements-core.txt requirements-chemprop.txt""".split()
 

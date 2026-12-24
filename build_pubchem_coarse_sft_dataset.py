@@ -45,11 +45,6 @@ FEATURE_COLUMNS = [
     "WaterSolubility",
     "PhysicalState",
     "Signal_Word",
-    "LD50_oral",
-    "LD50_dermal",
-    "LC50_inhalation",
-    "Toxicity_Class",
-    "IDLH",
 ]
 
 GHS_EVIDENCE_COLUMNS = [
@@ -80,10 +75,10 @@ HAZARD_RUBRIC_LINES = [
     "- oxidizing: consider oxidizer pictogram/evidence and oxidizer-like structural or formula cues such as peroxide, nitrate, chlorate, or oxygen-rich inorganic salts.",
     "- gas_under_pressure: consider gas/aerosol evidence, gas physical state, very high vapor pressure, and low boiling point.",
     "- corrosive: consider corrosion pictogram/evidence, strong acid/base functional groups, and severe skin/eye damage cues.",
-    "- acute_toxicity: consider skull/toxicity pictogram evidence, LD50/LC50 fields, toxicity class, and strong acute oral/dermal/inhalation toxicity cues.",
-    "- irritant_harmful: consider exclamation pictogram/evidence, skin/eye irritation, sensitization, harmful exposure, and Warning signal word cues.",
-    "- cmr: consider health hazard pictogram/evidence and carcinogenicity, mutagenicity, reproductive toxicity, or suspicious chronic toxicity cues.",
-    "- stot: consider organ toxicity evidence, repeated/single exposure toxicity cues, health hazard pictogram, and IDLH/toxicity fields.",
+    "- acute_toxicity: consider structural and physicochemical cues associated with acute oral, dermal, or inhalation toxicity.",
+    "- irritant_harmful: consider structural and physicochemical cues associated with skin/eye irritation, sensitization, or harmful exposure.",
+    "- cmr: consider structural and physicochemical cues associated with carcinogenicity, mutagenicity, or reproductive toxicity.",
+    "- stot: consider structural and physicochemical cues associated with single- or repeated-exposure target organ toxicity.",
     "- environmental_hazard: consider environment pictogram/evidence, aquatic/ecotoxicity cues, high hydrophobicity, low water solubility, halogenated/aromatic structures, and organometal/metalloid elements.",
 ]
 
