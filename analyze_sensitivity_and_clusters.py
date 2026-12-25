@@ -286,10 +286,12 @@ def main() -> None:
     pred_s_core = (s_disc_tc >= t_s_dc[None, :]).astype(int)
     pred_s_gencal = (s_gen_t >= tune_thrs(ysv, s_gen_v, rare_only=False, min_pos=5)[None, :]).astype(int)
 
+    bsum_s = json.loads((ROOT / "baselines_sklearn/scaffold_summary.json").read_text(encoding="utf-8"))
     scaf_cboot = {"n_clusters": len(set(scaf_clusters)), "full": {}, "core": {}}
     scaf_cboot["full"]["Gen-3seed-Cal"] = cluster_bootstrap_preds(yst, mst, pred_s_routed, pred_s_gencal, scaf_clusters)
     for b in ["FP-RF", "Desc-LR", "Desc-RF", "FP-Desc-RF", "Classifier-Chain", "FP-Text-RF", "TF-IDF-LR"]:
-        bp = load_pred_bin(ROOT / f"baselines_sklearn/scaffold/{b}/test_predictions.jsonl")
+        bt = np.array([bsum_s[b]["thresholds"][k] for k in KS], float)
+        bp = (load_p(ROOT / f"baselines_sklearn/scaffold/{b}/test_predictions.jsonl") >= bt[None, :]).astype(int)
         scaf_cboot["full"][b] = cluster_bootstrap_preds(yst, mst, pred_s_routed, bp, scaf_clusters)
     cp_m_val = ROOT / "runs/chemprop_matched_scaffold/val_full_probs.jsonl"
     cp_m_test = ROOT / "runs/chemprop_matched_scaffold/test_full_probs.jsonl"
@@ -303,7 +305,8 @@ def main() -> None:
             yst, mst, pred_s_routed, load_pred_bin(cp_g_test), scaf_clusters
         )
     for b in ["Core-TF-IDF-LR", "Core-FP-Desc-RF", "Core-FP-Text-RF"]:
-        bp = load_pred_bin(ROOT / f"baselines_sklearn/scaffold/{b}/test_predictions.jsonl")
+        bt = np.array([bsum_s[b]["thresholds"][k] for k in KS], float)
+        bp = (load_p(ROOT / f"baselines_sklearn/scaffold/{b}/test_predictions.jsonl") >= bt[None, :]).astype(int)
         scaf_cboot["core"][b] = cluster_bootstrap_preds(yst, mst, pred_s_core, bp, scaf_clusters)
 
     # 5. Table S5a 500-resample validation bootstrap for rare-label thresholds
