@@ -12,7 +12,7 @@ build_pubchem_coarse_scaffold_sft_dataset.py prepare_dual_branch.py
 external_validation/nite_japan_ghs/build_nite_external_testset.py
 data_acquisition/pubchem_scraper.py data_acquisition/extended_scraper.py
 data_acquisition/ghs_scraper.py data_acquisition/merge_dataset.py
-train_gen_clean.py eval_gen_core_only.py train_disc_clean.py rescore_chatglm_nocache.py
+train_gen_clean.py eval_gen_core_only.py eval_cid_ablation.py train_disc_clean.py rescore_chatglm_nocache.py
 run_all_clean_sklearn_baselines.py train_chemprop_clean.py
 train_graph_main.py train_graph_scaffold.py consolidate_all_clean_results.py
 analyze_sensitivity_and_clusters.py splits/main_split_cids.csv
