@@ -89,7 +89,7 @@ python pipeline.py evaluate
   gas under pressure. The scaffold ValCal analysis requires at least five
   validation positives to tune a label. NITE scores exclude unannotated cells.
   Paired comparisons use 2000 compound-level bootstrap resamples.
-  Additional paper analyses (single-branch RareCal comparisons, 481-cluster Murcko scaffold bootstrap across Table S3C baselines, NITE 7-class and 5-class sensitivity, RDKit InChIKey-14 connectivity deduplication, 500-resample validation bootstrap for Table S5a rare-label thresholds, and Figure 6 ECFP4 Tanimoto applicability-domain binning) are implemented in `analyze_sensitivity_and_clusters.py`.
+  Additional paper analyses (single-branch RareCal comparisons, 481-cluster Murcko scaffold bootstrap across Table S3C baselines, NITE 7-class and 5-class sensitivity, RDKit InChIKey-14 connectivity deduplication, 500-resample validation bootstrap for Table S5A rare-label thresholds, and Figure 6 ECFP4 Tanimoto applicability-domain binning) are implemented in `analyze_sensitivity_and_clusters.py`.
 
 ## 4. Reference compute and environment
 
