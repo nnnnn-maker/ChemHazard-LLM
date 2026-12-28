@@ -149,7 +149,7 @@ def compute_labels(row: pd.Series) -> tuple[dict[str, int | None], dict[str, str
 
 
 def multipart_body(fields: dict[str, str]) -> tuple[bytes, str]:
-    boundary = "----CodexNITE" + uuid.uuid4().hex
+    boundary = "----ChemHazardNITE" + uuid.uuid4().hex
     chunks: list[bytes] = []
     for key, value in fields.items():
         chunks.append(f"--{boundary}\r\n".encode())
