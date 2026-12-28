@@ -1,6 +1,6 @@
 # Use a separate Python 3.11 environment.
-chemprop==2.3.*
+chemprop==2.3.0
 numpy
 pandas
-scikit-learn
-rdkit
+scikit-learn==1.6.1
+rdkit==2026.09.2

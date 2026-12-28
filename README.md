@@ -48,7 +48,7 @@ python pipeline.py build --pubchem /path/to/full_dataset.csv --nite /path/to/lis
 python pipeline.py verify
 ```
 
-The published code includes compound split ID indices under `splits/` (`main_split_cids.csv`, `scaffold_split_cids.csv`, `nite_ids.csv`) but excludes third-party property rows, cached responses, weights or predictions. Source databases change. A fresh collection may differ from
+The published code includes compound split manifests under `splits/` (`main_split_cids.csv` and `scaffold_split_cids.csv` with `cid`, `split`, `connectivity_smiles`, and the nine mapped binary hazard labels, plus `nite_ids.csv` with NITE record IDs) while excluding third-party property prose, cached responses, weights or predictions. Source databases change. A fresh collection may differ from
 the paper. In that case verification stops before training. See
 [DATASET_SPLITS.md](DATASET_SPLITS.md) for counts, reference hashes and checks.
 Use a separate work directory for each snapshot.
@@ -96,6 +96,6 @@ python pipeline.py evaluate
 Experiments were run on single NVIDIA RTX 5090 (32 GB), RTX 4090 (24 GB), and RTX A6000 (48 GB) GPUs using PyTorch 2.10.0+cu128, Transformers 5.3.0 (4.37.2 for ChatGLM3-6B and ChemLLM-7B-Chat), PEFT 0.18.1 (0.8.2 in the legacy environment), bitsandbytes 0.49.2, and Chemprop 2.3.0. On a single RTX 5090, one generative seed (2 epochs on 12,990 records plus validation/test/NITE scoring) takes ~2.0 h (~12.9 GiB peak VRAM), one discriminative seed takes ~1.3 h, and standalone core-only generative inference (`eval_gen_core_only.py`) takes ~10–15 min per seed (~4.3 GiB VRAM in 4-bit NF4).
 
 Outputs include `validation.json`, `runs/`, `baselines_sklearn/` and
-`dual_branch_metrics.json`. Keep the whole workspace for provenance. Completed
+`dual_branch_metrics.json`. Archived summary metrics matching all manuscript tables, paired bootstrap comparisons, sensitivity audits, and Table S4D CID ablations are provided under `results/` (`main_and_scaffold_metrics.json`, `sensitivity_and_cluster_audit.json`, `cid_ablation_summary.json`) for direct verification without retraining. Keep the whole workspace for provenance. Completed
 language model jobs use DONE markers. Running baselines again can replace outputs.
 Do not reuse outputs across inputs, checkpoints or configurations.

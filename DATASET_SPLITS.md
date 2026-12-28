@@ -1,7 +1,7 @@
 # Dataset construction and validation
 
 The fixed population consists of the 11556 PubChem records with at least one of
-the nine coarse labels derived from the H codes in the source CSV. The mapping
+the nine coarse labels derived from the H codes in the source CSV (`splits/main_split_cids.csv` and `splits/scaffold_split_cids.csv` record `cid`, `split`, `connectivity_smiles`, and the nine binary labels). The mapping
 is in `build_pubchem_coarse_labels.py`. H statements, H codes and pictograms
 are excluded from input fields. Signal words are retained where available.
 

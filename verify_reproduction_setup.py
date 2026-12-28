@@ -17,6 +17,8 @@ run_all_clean_sklearn_baselines.py train_chemprop_clean.py
 train_graph_main.py train_graph_scaffold.py consolidate_all_clean_results.py
 analyze_sensitivity_and_clusters.py splits/main_split_cids.csv
 splits/scaffold_split_cids.csv splits/nite_ids.csv
+results/main_and_scaffold_metrics.json results/sensitivity_and_cluster_audit.json
+results/cid_ablation_summary.json
 run_dual_branch.py README.md DATASET_SPLITS.md requirements.txt
 requirements-core.txt requirements-chemprop.txt""".split()
 
