@@ -29,3 +29,4 @@ tokenizer_config.json
 *.drawio
 *.json
 !paper_protocol.json
+!results/*.json
